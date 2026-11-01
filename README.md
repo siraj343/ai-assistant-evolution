@@ -34,5 +34,7 @@ previous messages as context.
 
 - Day 12: Built a document search system using embeddings and cosine similarity. Added a knowledge base, ranked relevant documents using top-k retrieval, and explored embedding updates and semantic search limitations.
 
+- Day 13: Implemented document chunking for RAG, added metadata to chunks, generated embeddings, and created a persistent vector store using JSON to avoid unnecessary re-embedding.
+
 ## Goal
 To gradually make my AI assistant more advanced as I learn new concepts.
