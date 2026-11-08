@@ -36,5 +36,7 @@ previous messages as context.
 
 - Day 13: Implemented document chunking for RAG, added metadata to chunks, generated embeddings, and created a persistent vector store using JSON to avoid unnecessary re-embedding.
 
+- Day 14: Integrated RAG into my AI assistant using a custom knowledge-base search tool. Implemented document retrieval, context-based responses, and source citations using Agentic RAG.
+
 ## Goal
 To gradually make my AI assistant more advanced as I learn new concepts.
