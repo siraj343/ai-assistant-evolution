@@ -137,6 +137,7 @@ else:
     chunks = add_embeddings(chunks)
     save_vector_store(chunks)
     print(f"Created and saved {len(chunks)} chunks to vector store file {VECTOR_STORE_FILE}")
+    
 
 print(f"We have embedded {len(chunks)} chunks from our knowledge base")
 
