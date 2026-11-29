@@ -17,4 +17,4 @@ __pycache__/
 knowledge_base/vector_store.json
 
 # ChromaDB local storage
-chromaStorage/
+chromadbStorage/
