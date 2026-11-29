@@ -38,5 +38,7 @@ previous messages as context.
 
 - Day 14: Integrated RAG into my AI assistant using a custom knowledge-base search tool. Implemented document retrieval, context-based responses, and source citations using Agentic RAG.
 
+- Day 15: Explored ChromaDB as a vector database, implemented custom embeddings with cosine similarity, and learned persistent storage, collections, upsert operations, and metadata filtering.
+
 ## Goal
 To gradually make my AI assistant more advanced as I learn new concepts.
