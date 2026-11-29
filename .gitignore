@@ -15,3 +15,6 @@ __pycache__/
 
 # Vector store
 knowledge_base/vector_store.json
+
+# ChromaDB local storage
+chromaStorage/
