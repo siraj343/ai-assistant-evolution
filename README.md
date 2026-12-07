@@ -40,5 +40,7 @@ previous messages as context.
 
 - Day 15: Explored ChromaDB as a vector database, implemented custom embeddings with cosine similarity, and learned persistent storage, collections, upsert operations, and metadata filtering.
 
+- Day 16: Implemented persistent chat memory for my AI assistant using JSON-based chat history. Added automatic conversation saving, chat resumption, session management, and commands like `/new`, `/chats`, and `/resume`.
+
 ## Goal
 To gradually make my AI assistant more advanced as I learn new concepts.
