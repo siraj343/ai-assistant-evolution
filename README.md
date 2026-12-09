@@ -42,5 +42,7 @@ previous messages as context.
 
 - Day 16: Implemented persistent chat memory for my AI assistant using JSON-based chat history. Added automatic conversation saving, chat resumption, session management, and commands like `/new`, `/chats`, and `/resume`.
 
+- Day 17: Explored the Model Context Protocol (MCP) with FastMCP. Created weather and utility MCP servers and an asynchronous client that discovers and calls server tools.
+
 ## Goal
 To gradually make my AI assistant more advanced as I learn new concepts.
