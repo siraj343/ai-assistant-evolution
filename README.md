@@ -44,5 +44,7 @@ previous messages as context.
 
 - Day 17: Explored the Model Context Protocol (MCP) with FastMCP. Created weather and utility MCP servers and an asynchronous client that discovers and calls server tools.
 
+- Day 18: Built an MCP server for the company knowledge base. Added RAG-backed knowledge search, source citations, and an MCP client test that discovers and calls the new search tool.
+
 ## Goal
 To gradually make my AI assistant more advanced as I learn new concepts.

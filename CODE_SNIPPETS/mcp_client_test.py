@@ -2,9 +2,11 @@ import asyncio
 from pathlib import Path
 from fastmcp import Client
 
-SERVER_FILE = "mcp_servers/weatherServer.py"
+#SERVER_FILE = "mcp_servers/weatherServer.py"
+#SAMPLE_INPUT = {"get_city_weather": {"city": "Mumbai"}}
 
-SAMPLE_INPUT = {"get_city_weather": {"city": "Mumbai"}}
+SERVER_FILE = "mcp_servers/knowledgeBase/knowledgeBaseServer.py"
+SAMPLE_INPUT = {"search_knowledge_base": {"query": "What is the company's leave policy?"}}
 
 def result_to_text(result):
         parts = []
