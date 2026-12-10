@@ -1,3 +1,15 @@
+"""Theory: persistent chat memory.
+
+This module stores conversations as JSON so a chat can be resumed later.
+Each saved chat contains a short title, an update timestamp, and the ordered
+message list. A temporary file plus os.replace gives atomic writes: the real
+chat file is replaced only after the complete JSON has been written.
+
+Example: if the first user message is "Explain AWS", save_chat creates a JSON
+file whose title is "Explain AWS" and whose messages contain the user and
+assistant turns. list_chats then shows the newest chat first.
+"""
+
 import os
 import json
 from datetime import datetime

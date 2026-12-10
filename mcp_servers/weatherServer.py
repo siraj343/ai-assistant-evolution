@@ -1,3 +1,14 @@
+"""Theory: an MCP tool that calls an external HTTP API.
+
+The tool receives a city, constructs a wttr.in URL, performs a timeout-bounded
+HTTP request, and raises an exception for unsuccessful status codes.
+FastMCP exposes this function as a remotely callable MCP tool. The server
+boundary makes network and error handling separate from the MCP client.
+
+Example: a client sends {"city": "Mumbai"}; the server requests
+https://wttr.in/Mumbai?format=3 and returns the response text.
+"""
+
 import requests
 from fastmcp import FastMCP
 mcp = FastMCP("Weather Server")

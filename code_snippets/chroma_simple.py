@@ -1,3 +1,15 @@
+"""Theory: persistent vector search with ChromaDB.
+
+ChromaDB stores document text, embeddings, IDs, and metadata in a collection.
+This example uses a persistent client, creates or reuses a collection with
+cosine distance, upserts records, and queries with an embedding. Upsert means
+"insert if new, update if the ID already exists." Persistent storage lets the
+collection survive process restarts without rebuilding all records.
+
+Example: c3 stores "Production deployments..." under ID c3. A query about
+"When can production deploy?" returns c3 because its embedding is most similar.
+"""
+
 import os
 import chromadb
 from openai import OpenAI

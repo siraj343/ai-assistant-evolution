@@ -1,3 +1,19 @@
+"""Theory: function-calling tool registry and dispatcher.
+
+An LLM does not execute Python directly. It selects a tool by returning a
+structured function name and JSON arguments. TOOLS describes those choices to
+the model, while FUNCTION_NAME_TO_FUNCTION_MAP connects each name to a Python
+function. run_tool parses the arguments, dispatches the function, and converts
+the result to a string for the conversation.
+
+The try/except boundary turns invalid names or arguments into a tool error
+message, allowing the model to recover instead of crashing the application.
+
+Example: a tool call named "get_city_weather" with arguments
+{"city": "Pune"} is parsed by json.loads, mapped to get_city_weather, and
+executed as get_city_weather(city="Pune").
+"""
+
 from datetime import datetime
 from Utilities.utilities import log
 from rag import search

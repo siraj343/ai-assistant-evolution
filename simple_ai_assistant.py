@@ -1,3 +1,20 @@
+"""Theory: an agent loop with streaming, tools, memory, and RAG.
+
+The assistant sends the system prompt plus conversation history to the model.
+Streaming returns small response chunks; the code prints them live and joins
+them into a complete assistant message. Tool calls can arrive in fragments,
+so they are reconstructed by call index before being converted to API payloads.
+
+The loop permits a limited number of model/tool rounds for one user question.
+Each tool result is appended as a tool message, then the model is called again.
+This enables chained tool use. Commands manage chat sessions, while
+save_chat/load_chat persist conversation history between runs.
+
+Example: for "What is the weather in Pune?", the model requests
+get_city_weather(city="Pune"). run_tool executes that function, the weather
+result becomes a tool message, and the model creates the final answer.
+"""
+
 # standard library imports
 import os
 from types import SimpleNamespace

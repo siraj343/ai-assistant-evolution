@@ -1,3 +1,23 @@
+"""Theory: retrieval-augmented generation (RAG) pipeline.
+
+RAG grounds an LLM answer in relevant source text. This module:
+1. loads .txt documents,
+2. splits each document into paragraph-sized chunks,
+3. converts text to embedding vectors,
+4. stores vectors in a JSON vector store,
+5. compares a query vector with every chunk using cosine similarity,
+6. returns the top-k highest-scoring chunks.
+
+The vector store avoids re-generating embeddings on every run. Cosine similarity
+measures semantic direction rather than raw vector length, so it is useful for
+comparing meanings. Chunking improves retrieval precision, but the paragraph
+boundary is a simple strategy and may split information that needs wider context.
+
+Example: for "How many maternity leave days?", the query vector is compared
+with chunks from leave_policy.txt. A chunk containing "26 weeks of paid leave"
+gets a high score and is returned as relevant context.
+"""
+
 import json
 import os
 

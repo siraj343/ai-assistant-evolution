@@ -1,3 +1,15 @@
+"""Theory: an MCP server for agentic RAG.
+
+The search_knowledge_base tool accepts a natural-language query, calls the
+local RAG search function, and returns the top relevant passages. Each passage
+is prefixed with its source file and chunk ID so the caller can cite evidence.
+The MCP server makes the retrieval capability reusable by any compatible MCP
+client, while the RAG module remains responsible for embeddings and ranking.
+
+Example: a client asks "What is maternity leave?" and receives passages such
+as "[leave_policy.txt #3] Maternity leave is 26 weeks..." with source details.
+"""
+
 from fastmcp import FastMCP
 from rag import search
 import logging

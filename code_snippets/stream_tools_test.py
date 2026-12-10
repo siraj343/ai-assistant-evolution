@@ -1,3 +1,14 @@
+"""Theory: reconstructing streamed tool calls.
+
+In streaming mode, a tool call can arrive across multiple chunks. Each chunk
+contains a tool-call index, optional ID, function name fragment, and argument
+fragment. The code uses the index as a key and appends fragments to the same
+call object. Sorting indices restores the original tool-call order.
+
+Example: chunk 1 may contain arguments '{"city":', and chunk 2 may contain
+'"Pune"}'. The code joins them to form {"city": "Pune"} before parsing.
+"""
+
 # standard library imports
 import os
 from types import SimpleNamespace

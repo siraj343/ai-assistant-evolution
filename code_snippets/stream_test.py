@@ -1,3 +1,15 @@
+"""Theory: streamed chat responses.
+
+Streaming lets the client print a model's answer as it is generated instead of
+waiting for the complete response. Each chunk contains a delta, which may hold
+a small text fragment. Empty choices are skipped, text fragments are printed
+and accumulated, and the accumulated string is kept for conversation history.
+
+Example: chunks might contain "An ", "API ", and "connects systems." The
+screen shows the words immediately, while full_response becomes the complete
+sentence.
+"""
+
 # standard library imports
 import os
 

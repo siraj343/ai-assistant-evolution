@@ -1,3 +1,15 @@
+"""Theory: chunk-level RAG experiment.
+
+This lesson compares chunk-level retrieval with whole-document retrieval.
+Documents are split at blank lines, each chunk gets its own embedding, and a
+query is compared against every chunk using cosine similarity. The top-k
+chunks are displayed with source, score, and size. JSON persistence prevents
+unnecessary embedding calls on later runs.
+
+Example: "What are maternity leave benefits?" may return the leave-policy
+chunk containing "26 weeks" rather than an unrelated chunk from the same file.
+"""
+
 import os
 import numpy
 import json

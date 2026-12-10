@@ -1,3 +1,16 @@
+"""Theory: whole-document semantic search.
+
+This experiment embeds each complete .txt document and compares the query
+embedding against every document using cosine similarity. It demonstrates
+the basic semantic-search loop, but whole-document vectors can lose focus when
+one file contains several unrelated topics. Chunking is the next step because
+it allows retrieval to return only the relevant section.
+
+Example: a whole hr_docs.txt vector may mix working hours, work-from-home,
+onboarding, reviews, and notice periods. A query about notice period may still
+rank the file, but it cannot point to only that one section.
+"""
+
 import os
 import numpy
 from openai import OpenAI

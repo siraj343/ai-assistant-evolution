@@ -1,3 +1,15 @@
+"""Theory: embedding-based semantic similarity.
+
+Embeddings are numeric vectors that represent text meaning. This example
+creates vectors for three sentences and uses cosine similarity to compare
+them. A higher score means the texts are more semantically alike. The result
+is not a direct keyword match: similar ideas can score highly even with
+different words.
+
+Example: "Python is a good programming language" scores higher against
+"Python is really good for AI" than against "I love eating apples."
+"""
+
 from openai import OpenAI
 import os
 import numpy

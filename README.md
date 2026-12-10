@@ -48,3 +48,36 @@ previous messages as context.
 
 ## Goal
 To gradually make my AI assistant more advanced as I learn new concepts.
+
+## Revision Theory
+
+- **Prompting:** A system prompt defines the assistant's role, behavior,
+  constraints, and answer format.
+- **Memory:** Conversation history is an ordered list of role/content messages;
+  JSON persistence lets a previous chat be resumed.
+- **Tool calling:** The model chooses a tool from a schema, Python parses the
+  arguments and executes the mapped function, and the result returns to the
+  model as a tool message.
+- **Streaming:** The client receives deltas, prints them live, and accumulates
+  them for history. Streamed tool calls must be reconstructed by index.
+- **Embeddings:** Text is converted to numeric vectors whose positions encode
+  semantic meaning.
+- **Cosine similarity:** Similar vectors have a higher cosine score, which is
+  useful for ranking text by semantic relevance.
+- **RAG:** Documents are chunked, embedded, stored, and retrieved by similarity;
+  the retrieved passages are supplied to the model as grounded context.
+- **Vector databases:** ChromaDB persists embeddings and documents, supports
+  upserts, and performs similarity queries.
+- **MCP:** FastMCP servers expose Python functions as tools, and MCP clients
+  discover and invoke those tools through a standard protocol.
+
+### Small Examples
+
+- **Tool calling:** "What is the weather in Pune?" -> choose
+  `get_city_weather` -> pass `{"city": "Pune"}` -> use the returned weather.
+- **RAG:** "How many maternity leave days?" -> retrieve the leave-policy chunk
+  mentioning 26 weeks -> answer only from that retrieved text.
+- **Streaming:** "An " + "API " + "connects systems." -> print pieces live and
+  save the combined sentence in history.
+- **Semantic search:** "Python is a good programming language" is closer to
+  "Python is great for AI" than to "I love eating apples."

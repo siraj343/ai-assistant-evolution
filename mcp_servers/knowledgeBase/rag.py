@@ -1,3 +1,15 @@
+"""Theory: RAG implementation used by the knowledge-base MCP server.
+
+This is a server-side variant of the root RAG module. It loads documents,
+creates paragraph chunks, embeds them, and persists them in a JSON vector
+store. A query is embedded with the same model, compared with every stored
+chunk using cosine similarity, and ranked by score. The server uses logging
+instead of print so retrieval diagnostics fit an MCP server process.
+
+Example: "What is the travel claim deadline?" embeds the query, compares it
+to every chunk, and ranks the travel_expense.txt chunk mentioning 30 days.
+"""
+
 import json
 import os
 

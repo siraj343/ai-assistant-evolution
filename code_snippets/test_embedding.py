@@ -1,3 +1,15 @@
+"""Theory: batch embedding generation.
+
+The embeddings API accepts a list of texts and returns one vector per input.
+This example demonstrates batching, vector length, and inspecting the first
+dimensions. A batch is more efficient than calling the API once per text, but
+the exact vector dimensions depend on the configured embedding model.
+
+Example: three input sentences produce three vectors. If the model creates
+3072 dimensions, each printed embedding has length 3072 and the sample shows
+the first five values.
+"""
+
 from openai import OpenAI
 import os
 from dotenv import load_dotenv

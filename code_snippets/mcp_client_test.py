@@ -1,3 +1,14 @@
+"""Theory: MCP client discovery and invocation.
+
+An MCP client connects to a server process, discovers its exposed tools, and
+calls one tool with a sample argument. list_tools() reveals names, descriptions,
+and input schemas; call_tool() sends the chosen input. The result may contain
+multiple content items, so result_to_text extracts and joins text parts.
+
+Example: the client discovers search_knowledge_base, sees its query parameter,
+calls it with {"query": "leave policy"}, and joins the returned text content.
+"""
+
 import asyncio
 from pathlib import Path
 from fastmcp import Client
