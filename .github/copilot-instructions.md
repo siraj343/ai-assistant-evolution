@@ -59,6 +59,24 @@ write the code independently.
 7. Before finishing each file, check that a beginner can recreate the code,
    explain its important values and understand its execution path. Expand
    where that is not yet true; do not add length without teaching value.
+8. Scale explanation depth to code complexity. Advanced topics such as
+   streaming, RAG, embeddings, ChromaDB, persistent memory, MCP, asyncio,
+   threading and tool routing need more than a summary paragraph. Explain
+   required terms first, then trace each important line and the data moving
+   through it. For a nested expression, separate every meaningful attribute,
+   key, index, conversion and call; show representative input/result shapes,
+   intermediate values, and where each value goes next.
+9. For asynchronous and concurrent code, explain the coroutine, event loop,
+   thread or process involved; show who schedules the work, where execution
+   pauses, what waits, and how the result returns to the caller. For streaming,
+   trace fragments as they accumulate. For loops and routers, show meaningful
+   iterations or both branches. For retrieval and persistence, trace one
+   query/document or save/load cycle with concrete illustrative values.
+10. Before completing a lesson or review, audit every complex source line:
+    can the learner explain its individual components and follow its inputs
+    and outputs without guessing? Add only the missing walkthroughs; retain
+    sections that already meet this standard, and do not expand simple code
+    merely to make lessons uniform.
 
 ## Folder and File Organization
 

@@ -82,14 +82,45 @@ if command == "/resume":
 a numbered list. The number is what the `/resume` prompt asks the user to
 enter.
 
+In the resume branch, `choice.strip()` removes surrounding whitespace.
+`not choice` handles Enter with no text, and `continue` cancels without
+changing the active conversation. `choice.isdigit()` checks that the text
+contains digits; `int(choice)` converts it to an integer so the range
+comparison can be performed.
+
 `strip()` removes spaces around a command; `lower()` makes `/NEW` match
 `/new`. `continue` ends this iteration of the outer chat loop and asks for
 another input rather than sending the command to the model.
+
+For example, `"  /NEW  "` becomes `"/new"` after the two string operations.
+The `/new` branch replaces the active message list with just the system
+instruction and clears the path. The existing chat file is not deleted; the
+next answer will be saved to a new timestamped file.
+
+The `/chats` branch first asks `list_chats()` for summary dictionaries. A
+truthy list is passed to `show_chats`; an empty list follows the `else`
+branch and prints the empty-state message. Both command branches `continue`
+so their command text never reaches the model.
 
 For `/resume`, `isdigit()` checks that the choice contains digits.
 `1 <= int(choice) <= len(chats)` validates it is within the displayed
 one-based range. Python lists are zero-based, so `chats[int(choice) - 1]`
 converts the user's selection to the correct list index.
+
+For a concrete selection, if `len(chats) == 3` and the user enters `"2"`:
+
+```text
+int("2") = 2
+1 <= 2 <= 3       -> valid
+2 - 1 = 1         -> Python list index
+chats[1]          -> the second displayed chat summary
+```
+
+The selected summary's `"path"` locates its saved JSON file. `load_chat`
+returns a Python dictionary, and `data["messages"]` is the saved turn list.
+`[SYSTEM_MESSAGE] + data["messages"]` creates a new list with the current
+system instructions first. `chat_file_path` remembers the selected file so
+the next save updates this resumed conversation.
 
 ## Save After Each Answer
 
@@ -102,6 +133,12 @@ chat_file_path = save_chat(chat_file_path, messages[1:])
 system prompt at index 0. `save_chat` writes those conversation messages and
 returns the file path. On the first save, `None` causes a new timestamped
 file to be made. On later saves, the returned path updates that same chat.
+
+For example, if `messages` contains `[system, user1, assistant1]`, then
+`messages[1:]` is `[user1, assistant1]`. When resumed, the code adds the
+current `SYSTEM_MESSAGE` back at index 0. This separation lets the saved
+conversation preserve user/assistant turns without storing an old system
+prompt as if it were a chat turn.
 
 Dry run:
 

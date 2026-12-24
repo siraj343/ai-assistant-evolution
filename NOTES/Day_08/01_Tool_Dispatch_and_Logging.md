@@ -64,10 +64,34 @@ uses `"get_city_weather"` to find the Python function. `fn(**func_args)` turns
 the dictionary entry into the call `get_city_weather(city="Mumbai")`.
 `result` captures the returned weather string.
 
+Component by component, `tool_call.function.arguments` means:
+
+```text
+tool_call                         the complete requested call
+  .function                       the requested function information
+  .arguments                      the JSON text for that function's inputs
+```
+
+For a no-argument call, the argument value can be an empty string. Since an
+empty string is false in Python, `arguments or "{}"` selects `"{}"`.
+`json.loads("{}")` then produces an empty dictionary. For a weather call,
+`json.loads("{\"city\": \"Mumbai\"}")` produces `{"city": "Mumbai"}`.
+
+`FUNCTION_NAME_TO_FUNCTION_MAP[func_name]` uses dictionary lookup: the string
+name is the key and the result is the Python function object. `**func_args`
+unpacks each dictionary entry into a keyword argument; one entry named
+`city` becomes `city="Mumbai"`. The function's returned value is assigned to
+`result`, then converted to a string before it leaves the dispatcher.
+
 The `try` covers conversion, lookup and execution. If any of them raises an
 exception, `except` makes an error string that can be returned as the tool
 result. This is specifically tool error handling; the chat API request itself
 is not covered by this block.
+
+`as e` stores the caught exception object in the local name `e`. Formatting
+`{e}` in the f-string asks Python for its readable message. The dispatcher
+does not lose the requested name: `{func_name}` is included so the model can
+see which tool failed.
 
 `return str(result)` ensures the dispatcher returns text. In the assistant's
 outer loop, the result is appended immediately for each tool call:

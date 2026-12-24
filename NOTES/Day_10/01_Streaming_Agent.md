@@ -59,8 +59,12 @@ def stream_chat(history):
   the available functions.
 - `full_response`, `calls` and `label_printed` are state accumulated during
   this one stream.
-- The text path prints the `"Assistant: "` label only once. Each delta is
-  printed and appended to `full_response`.
+- `label_printed` begins as `False`. On the first nonempty text delta, the
+  inner `if not label_printed` prints `"Assistant: "` and switches the flag
+  to `True`. Later text fragments skip the label, so it is not repeated.
+- `delta.content` is a new piece of answer text. `print(..., end="", flush=True)`
+  puts that piece on the same terminal line immediately; `full_response +=`
+  keeps a copy so the completed answer can be added to history.
 - The tool path uses the Day 09 index-based reconstruction. It accumulates
   IDs, names and JSON argument fragments.
 - `KeyboardInterrupt` is Python's Ctrl+C interruption exception. This handler
@@ -73,20 +77,32 @@ partial text already received remains in `full_response`; only the calls are
 cleared. The caller may still append that partial text to history. This is the
 actual behavior of this version, not a complete cancellation design.
 
+The tool fragment's nested path is `tc.function.arguments`: `tc` is one
+partial tool call; `.function` contains its function fields; `.arguments` is
+the fragment of JSON text. The guards (`if tc.function` and then
+`if tc.function.arguments`) check that each nested value exists before
+concatenating it. When the fragment `"\"Mumbai\"}"` arrives after
+`"{\"city\":"`, the stored text becomes `"{\"city\":\"Mumbai\"}"`.
+
+One response may contain ordinary text, tool-call fragments, or both. The
+function appends text only when it receives `delta.content`, and independently
+updates `calls` for each item in `delta.tool_calls`.
+
 ## Convert Calls to the Assistant Message Shape
 
 ```python
 def build_tool_calls_payload(tool_calls):
     payload = []
     for tool_call in tool_calls:
-        payload.append({
+        tool_call_dict = {
             "id": tool_call.id,
             "type": "function",
             "function": {
                 "name": tool_call.function.name,
                 "arguments": tool_call.function.arguments,
             },
-        })
+        }
+        payload.append(tool_call_dict)
     return payload
 ```
 
@@ -94,6 +110,19 @@ The stream returns `SimpleNamespace` objects for easy accumulation. The API
 conversation history needs dictionaries, so this function copies each
 completed ID, function name and arguments into the expected nested shape.
 `payload` starts empty and grows once per call.
+
+For a reconstructed call, the object-to-dictionary conversion is:
+
+```text
+tool_call.id                 -> payload item "id"
+tool_call.function.name      -> payload item "function" -> "name"
+tool_call.function.arguments -> payload item "function" -> "arguments"
+```
+
+The outer `"type": "function"` tells the chat API how to interpret the
+payload. `payload.append(...)` adds exactly one assistant-side call record per
+reconstructed call; the returned list is stored in the assistant history
+message next to `full_response`.
 
 ## Run Tools Until There Is a Final Answer
 
@@ -127,12 +156,43 @@ else:
 messages.append({"role": "assistant", "content": full_response})
 ```
 
-Each iteration asks the model for the next streamed response. If there are
-tool calls, the assistant request and every tool result are appended to
-history, then the next iteration asks the model to continue. If there are no
-tool calls, the text is final and the loop breaks. If all allowed iterations
-are used without a break, Python runs the loop's `else` and the user sees the
-fallback.
+`MAX_STEPS` is set to `5` for one user question, so `range(MAX_STEPS)` gives
+step values `0` through `4`. Each iteration asks the model for the next
+streamed response. For step `0`, `stream_chat` returns
+`(full_response, tool_calls)`. If there are calls, the assistant adds the
+request to `messages`, then the inner loop runs once per call:
+
+```text
+tool call -> run_tool -> result string -> matching role=tool message
+```
+
+Inside the inner loop, `tool_call.id` copies the ID from the request and
+`str(result)` makes the tool return value text before it is placed in the
+message's `"content"`. After all results are appended, the next outer
+iteration sends that expanded history to the model. If there are no calls,
+`break` means the returned text is final and the code appends it as an
+assistant message. If every allowed step has tool calls and no `break`, the
+`for ... else` branch appends/prints the fallback and `continue` returns to
+the user's input loop.
+
+Illustrative one-tool trace:
+
+```text
+stream_chat(messages)
+  -> full_response = ""
+  -> tool_calls = [call(id="call_1", name="get_city_weather",
+                        arguments='{"city":"Pune"}')]
+  -> append assistant message containing that call
+  -> run_tool(call) returns "Pune: 28 C"
+  -> append tool message with tool_call_id="call_1"
+  -> next model round reads both messages
+  -> stream_chat returns ("It is 28 C in Pune.", [])
+  -> no calls, so break; append final assistant text
+```
+
+The values above are illustrative. They show why a tool request is first
+appended as an assistant message and why the result uses the same call ID:
+the next model request needs to see which tool request the result answers.
 
 The streaming experiments were removed from the project root after
 integration and preserved under `code_snippets/` for study. That is a move of

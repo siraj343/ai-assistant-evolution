@@ -28,6 +28,34 @@ a block with the filename and chunk number attached to the retrieved text.
 `"\n\n".join(blocks)` combines all blocks into one string, which becomes the
 function's returned tool result.
 
+For a representative result:
+
+```python
+{
+    "source": "leave_policy.txt",
+    "chunk_id": 3,
+    "text": "Maternity leave is 26 weeks of paid leave."
+}
+```
+
+The loop assigns the three dictionary values to local names. `header` becomes
+`"[leave_policy.txt #3]"`; `block` becomes that header, a newline, and the
+passage text. `blocks.append(block)` stores that one formatted passage. With
+two results, `join` inserts exactly one blank line between them:
+
+```text
+[leave_policy.txt #3]
+Maternity leave is 26 weeks of paid leave.
+
+[medical_policy.txt #1]
+Childbirth hospitalization has a separate coverage limit.
+```
+
+The function returns this single string, not the original list of
+dictionaries. The tool-calling loop puts the returned string in the tool
+message's `"content"` field; the model sees both the evidence and its source
+label on the next completion request.
+
 The tool is advertised with a required text input named `query`. These are
 the relevant fields from the model-facing schema:
 
@@ -59,6 +87,24 @@ the relevant fields from the model-facing schema:
 `required` tells it that `query` cannot be omitted. The complete description
 lists the company topics that should use this tool.
 
+Read the schema from the outside in:
+
+```text
+"type": "function"
+  -> "function"
+      -> "name": "search_knowledge_base"
+      -> "description": when to use it
+      -> "parameters"
+          -> "type": "object"       arguments are named fields
+          -> "properties"
+              -> "query": a string field
+          -> "required": ["query"]  the model must provide it
+```
+
+The schema is a description for the model, not Python code that performs the
+search. Python still connects the requested name to the implementation in
+its function map and passes the decoded `query` argument to it.
+
 The model-facing tool schema describes a required string named `query`; the
 Python map connects `"search_knowledge_base"` to this function. The model can
 therefore request retrieval, but the actual file search and formatting run in
@@ -86,6 +132,12 @@ employee question
   -> formatted source + passages become a tool message
   -> model uses those passages to write its answer
 ```
+
+Concretely, a tool request might contain the JSON text
+`"{\"query\":\"maternity leave duration\"}"`. The dispatcher converts it to
+`{"query": "maternity leave duration"}`; keyword expansion calls
+`search_knowledge_base(query="maternity leave duration")`. The returned
+source-labelled string is then sent as the result for that tool-call ID.
 
 For “How long is maternity leave?”, a relevant retrieved passage says
 “Maternity leave is 26 weeks of paid leave.” The assistant is instructed to

@@ -62,6 +62,26 @@ dictionary. A dictionary can have only one final value per key; the later
 value replaces the earlier one. So after Python builds it, this list has one
 function description: `get_city_weather`. It is not a two-tool list.
 
+The intended schema shape is nested data, not an executable function call:
+
+```text
+tool entry
+  -> "function"
+      -> "name": which Python tool the model may request
+      -> "parameters"
+          -> "type": "object"       arguments are named values
+          -> "properties"
+              -> "city"
+                  -> "type": "string"
+```
+
+`properties` describes the named inputs the model may provide; the `city`
+property says that its value should be text. This schema is sent to the model
+so it can form a request such as `get_city_weather(city="Pune")`. Python
+still has to dispatch that request to the actual `get_city_weather`
+function. The mistake is that the two outer entries were accidentally
+combined into one dictionary, so the second `"function"` replaced the first.
+
 The next lesson fixes the structure by giving each function its own dictionary
 in the list, makes `city` required, switches the URL to HTTPS, and adds a
 `get_user_city` function. See [the corrected definitions](../Day_07/01_Chained_Tool_Calls.md).

@@ -34,6 +34,12 @@ description and input shape. The time function returns a formatted string;
 the city function returns the example `"Bangalore"`. `mcp.run` starts the
 server and waits for requests.
 
+The time expression runs from left to right: `datetime.now()` obtains the
+current date and time; `.strftime("%Y-%m-%d %H:%M:%S")` converts it to a
+string such as `"2025-04-08 14:30:05"`. That string is the value returned by
+the tool. `@mcp.tool()` makes this ordinary Python function discoverable
+through the MCP server; it does not change the function's return value.
+
 ## Weather Server
 
 ```python
@@ -56,6 +62,22 @@ FastMCP can infer that `city` is a string input from the function signature.
 When a client invokes it with `"Mumbai"`, the server builds the Mumbai URL,
 waits up to ten seconds, raises on an unsuccessful HTTP status, and returns
 the response text.
+
+The values in the request path are:
+
+```text
+city = "Mumbai"
+  -> url = "https://wttr.in/Mumbai?format=3"
+  -> requests.get(url, timeout=10)
+  -> response object
+  -> response.raise_for_status() checks the HTTP status
+  -> response.text is returned to the MCP caller
+```
+
+`timeout=10` is the maximum wait for the HTTP request before the requests
+library raises a timeout error. `raise_for_status()` turns an unsuccessful
+HTTP status into an exception, so the code does not return an error page as
+if it were a successful weather result.
 
 The two servers are separate programs. A client talks to them using MCP
 instead of importing these Python functions directly.

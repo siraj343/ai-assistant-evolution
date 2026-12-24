@@ -80,6 +80,12 @@ while True:
 - The first `print` shows the response's text; the second prints the response
   role such as `"assistant"`.
 
+In the first print, `response.choices[0].message.content` follows the same
+response-object path shown in [Day 01](../Day_01/01_First_Chat_Completion.md):
+the returned `response`, its `choices` list, item `[0]`, that choice's
+`message`, then its text `content`. The final value is a string passed to
+`print`; the next print reads the role from the same message.
+
 To dry-run the intention, suppose the user types `HELLO`: `input` returns
 `"HELLO"` and the loop stores that string. The request nevertheless sends
 `"Hello LLM!"`. If the user types `exit`, the broken comparison still falls

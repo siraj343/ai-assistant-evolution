@@ -66,6 +66,22 @@ to measure alignment. `numpy.linalg.norm` calculates each vector's length.
 Dividing the dot product by both lengths normalizes the comparison, producing
 a cosine score. The function returns that number.
 
+Here is a small hand-calculated example (not an embedding returned by the
+project's model):
+
+```text
+A = [1, 0]
+B = [0.8, 0.6]
+dot(A, B) = (1 * 0.8) + (0 * 0.6) = 0.8
+norm(A) = 1
+norm(B) = sqrt(0.8^2 + 0.6^2) = 1
+cosine_similarity(A, B) = 0.8 / (1 * 1) = 0.8
+```
+
+This lets you trace the return expression: `numpy.dot(A, B)` supplies the
+numerator, the two norms make the denominator, and division produces the
+final score.
+
 The experiment computes embeddings for:
 
 ```text

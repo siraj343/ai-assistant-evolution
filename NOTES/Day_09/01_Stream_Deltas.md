@@ -53,6 +53,21 @@ Tool-call names and arguments can also arrive in fragments. The experiment
 uses the tool call's index as a key, so fragments from separate calls do not
 get mixed together.
 
+This is a separate streaming request from the text example above:
+
+```python
+stream = client.chat.completions.create(
+    model=os.getenv("MODEL"),
+    messages=[{"role": "user", "content": "Tell me the weather of Pokhara and Mumbai"}],
+    tools=TOOLS,
+    stream=True,
+)
+```
+
+The request asks for two cities and supplies the tool descriptions. If the
+model chooses two calls, the streamed updates carry indexes such as `0` and
+`1`; those indexes keep the two partial calls separate.
+
 ```python
 from types import SimpleNamespace
 
@@ -80,12 +95,38 @@ for key in sorted(calls):
     calls_list.append(calls[key])
 ```
 
+The expression `chunk.choices[0].delta` follows the same path as a chat
+response, but the `delta` contains only this update:
+
+```text
+chunk -> choices -> [0] -> delta -> tool_calls -> [one partial call]
+```
+
 `SimpleNamespace` is a small Python object that lets the code store named
-attributes such as `id` and `function`. `calls` begins empty.
-`setdefault(index, default)` creates a partial record
-for a new index, but reuses the existing record for later pieces at that
-index. `SimpleNamespace` is a small object whose attributes can be filled in
-as fragments arrive.
+attributes such as `id` and `function`. `calls` begins as `{}`. For each
+partial call, `tc.index` is the dictionary key. `setdefault(key, default)`
+returns the existing partial object for that key; if it has not been seen,
+it stores and returns a new object with an empty name and argument string.
+
+The default object is initialized with three placeholders:
+
+```text
+id = None                    no call ID has arrived yet
+function.name = ""           start with no function-name characters
+function.arguments = ""      start with no JSON-argument characters
+```
+
+The inner `SimpleNamespace` is stored in the outer object's `function`
+attribute, so later code can write `obj.function.name`. When `tc.id` arrives,
+`obj.id = tc.id` stores it as one complete ID. Names and arguments use `+=`
+because they may arrive in several fragments and must be appended to their
+existing strings.
+
+The nested guards prevent appending absent fields. For example, early
+fragments may contain an ID but no function name yet; later fragments may
+contain only more argument characters. `obj.function.name += fragment`
+extends the name already collected, and the same operation extends the JSON
+argument text.
 
 Example fragments for index `0`:
 
@@ -104,4 +145,6 @@ calls[0].function.arguments     -> "{\"city\":\"Mumbai\"}"
 
 The arguments are still a JSON string here. Day 08's dispatcher converts that
 string into a Python dictionary before calling the function. Sorting the
-indexes restores the model's call order when building `calls_list`.
+indexes restores the model's call order when building `calls_list`. The loop
+turns the keys `[0, 1]` into an ordered list `[calls[0], calls[1]]`; it does
+not execute either tool.

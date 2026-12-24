@@ -45,6 +45,20 @@ Because dictionary insertion order is preserved in the Python version used
 for this project, the IDs, documents and embeddings are built in matching
 order.
 
+The parallel-list relationship is important. With the four entries above,
+the first loop iteration uses ID `"c0"` and its maternity text; its returned
+vector is appended at embedding index `0`. The next text, medical coverage,
+produces the vector at index `1`, and so on:
+
+| Position | `ids` | `documents` | `embeddings` |
+| --- | --- | --- | --- |
+| 0 | `"c0"` | maternity-leave passage | vector for that passage |
+| 1 | `"c1"` | maternity-cover passage | vector for that passage |
+
+Each position must continue to describe the same record. If the lists were
+reordered independently, Chroma could store one passage with another
+passage's ID or vector.
+
 ## Open a Persistent Collection and Upsert
 
 ```python
@@ -72,6 +86,16 @@ the `space` setting makes it compare them using cosine similarity.
 position. It inserts a new ID or updates an existing one. The local folder is
 generated database data and was added to `.gitignore`.
 
+`PersistentClient(path=...)` opens or creates Chroma's on-disk database
+directory. A collection is the named group inside that database. The
+configuration sets HNSW's distance space to `"cosine"`; in this experiment,
+nearby vectors are ranked by cosine distance/similarity behavior rather than
+by the default distance space.
+
+When `upsert` runs, the three values at position `0` are stored together as
+record `"c0"`; values at position `1` become record `"c1"`. If `"c0"` already
+exists, `upsert` replaces its stored record instead of creating a duplicate.
+
 ## Search by Query Vector
 
 ```python
@@ -91,6 +115,27 @@ The API expects a list of query vectors, hence `[query_embdding]`.
 `n_results=1` requests one nearest passage. `results["documents"]` is grouped
 by query; `[0]` selects results for the first query. Since one result was
 requested, the printed value is a list containing the best-matching passage.
+
+The nested result can be pictured like this (illustrative passage text):
+
+```python
+results = {
+    "documents": [
+        ["Production deployments are allowed on Tuesdays and Thursdays ..."]
+    ]
+}
+```
+
+The outer list is one result group for each submitted query vector. The inner
+list contains the nearest document strings for that query. Thus
+`results["documents"]` produces the outer list, `[0]` picks the group for the
+single query, and `print(...)` displays that inner list. If multiple query
+vectors were submitted, `[0]` would still mean the results for the first
+query only.
+
+`get_embedding(query)` must create a vector with the same dimensions and
+model space as the stored passage vectors. Chroma compares that query vector
+to the indexed vectors and returns up to `n_results` matching documents.
 
 The historical variable is spelled `query_embdding` (with a missing `e`).
 Python allows that spelling because it is used consistently in the assignment

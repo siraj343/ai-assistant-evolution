@@ -41,6 +41,12 @@ while True:
 - After the response arrives, its content is appended with role `"assistant"`.
   The next request therefore contains both the user's turn and the answer.
 
+`response.choices[0].message.content` gets the generated text through the
+same nested response path introduced in
+[Day 01](../Day_01/01_First_Chat_Completion.md). That string becomes the
+value stored under `"content"` in the new assistant-message dictionary;
+`append` then places that dictionary at the end of `messages`.
+
 `append` changes the existing list. For example:
 
 ```text

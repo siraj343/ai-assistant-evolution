@@ -76,10 +76,11 @@ for step in range(MAX_STEPS):
     messages.append(msg)
     for tool_call in msg.tool_calls:
         func_name = tool_call.function.name
+        func_args = {}
         try:
-            func_args = json.loads(tool_call.function.arguments or "{}")
+            funt_args = json.loads(tool_call.function.arguments or "{}")
             fn = FUNCTION_NAME_TO_FUNCTION_MAP[func_name]
-            result = fn(**func_args)
+            result = fn(**funt_args)
         except Exception as e:
             result = f"Error while running {func_name}: {e}"
 
@@ -102,6 +103,16 @@ else:
   `break` exits the loop.
 - Otherwise, the assistant records the model's tool-call message, then tries
   to parse and execute each call.
+- `msg.tool_calls` is the list of requests in the response message. Each
+  `tool_call.function.name` walks from one call, to its `function` object, to
+  the requested name. Its `function.arguments` string is passed to
+  `json.loads`. For example, `'{"city": "Bangalore"}'` becomes
+  `{"city": "Bangalore"}` before Python calls a function.
+- `FUNCTION_NAME_TO_FUNCTION_MAP[func_name]` retrieves that Python function.
+  The source initializes `func_args = {}` but then assigns the parsed value
+  to `funt_args` (a spelling typo). `func_args` is left unused;
+  `fn(**funt_args)` unpacks the actual parsed dictionary into named
+  arguments, so the weather tool receives `city="Bangalore"`.
 - `except Exception as e` turns a parsing or function error into text, so
   later code can return the failure to the model instead of stopping here.
 - Python's `for ... else` runs `else` only when the loop finishes without a
@@ -115,6 +126,16 @@ the model requested two tools in one response, only one result is appended.
 The next refactor moves the append into the loop by putting it inside
 `run_tool`'s caller. Keep the indentation in mind: indentation determines
 which calls belong to a loop in Python.
+
+The result append is also not inside the `try` block. `tool_call.id` is taken
+from the last request still held in the loop variable, and `result` is the
+last function return or error text. That single tool dictionary then goes
+into `messages`, where the next model round can read it.
+
+For the `for step in range(5)` loop, the values of `step` are `0`, `1`, `2`,
+`3`, and `4`. If the model requests a tool in steps 0 and 1, those iterations
+continue. If step 2 returns an ordinary assistant message, `break` skips the
+loop's `else`; the code proceeds to save and print that final message.
 
 ## Dry Run: “What Is the Weather in My City?”
 

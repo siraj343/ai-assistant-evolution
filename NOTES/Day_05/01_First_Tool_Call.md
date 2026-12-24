@@ -71,10 +71,42 @@ if msg.tool_calls:
   requests; an empty/absent list means the model answered normally.
 - `model_dump(exclude_none=True)` turns the SDK message object into a
   dictionary-shaped message the chat history can store.
-- Each `tool_call` contains a function name and an `arguments` string. For
-  example, the string `"{}"` becomes an empty Python dictionary through
-  `json.loads`. JSON is a text format for structured data; Python needs the
-  dictionary so it can pass named arguments to a function.
+- Read `response.choices[0].message` in the order used by Python:
+  `response` is the returned response object; `.choices` is its list of
+  options; `[0]` picks the first option; `.message` is the message in that
+  option. That message may contain normal text or a `tool_calls` list.
+- A simplified tool-call value can look like this:
+
+  ```python
+  {
+      "id": "call_1",
+      "function": {
+          "name": "get_city_weather",
+          "arguments": "{\"city\": \"Mumbai\"}"
+      }
+  }
+  ```
+
+- `tool_call.function.name` means: get the `function` field from the call,
+  then its `name`. For this example, `func_name` becomes
+  `"get_city_weather"`.
+- `tool_call.function.arguments` is still a string containing JSON:
+  `"{\"city\": \"Mumbai\"}"`. `json.loads(...)` turns it into the Python
+  dictionary `{"city": "Mumbai"}`. The `or "{}"` part supplies the JSON text
+  `"{}"` when the argument string is empty, and that becomes `{}`.
+- `FUNCTION_NAME_TO_FUNCTION_MAP[func_name]` uses the name to retrieve the
+  Python function object. For `"get_city_weather"`, `fn` refers to
+  `get_city_weather`.
+- `fn(**funt_args)` unpacks the dictionary's key/value pairs into keyword
+  arguments. The call becomes `get_city_weather(city="Mumbai")`. With `{}`,
+  the current-time function is called with no arguments.
+- The function's return value is stored in `result`; for weather, it is the
+  response text. The tool dictionary puts that value in `"content"` and copies
+  `"call_1"` into `"tool_call_id"`. This ID tells the API which request the
+  result answers.
+- The second `.create(...)` call sends the history containing both the model's
+  tool request and Python's result. Its returned `.message` is the final
+  answer candidate.
 - `FUNCTION_NAME_TO_FUNCTION_MAP[func_name]` looks up the callable. Here the
   name `"get_current_time"` produces the function `get_current_time`.
 - The source spells the variable `funt_args`; the spelling is unusual, but

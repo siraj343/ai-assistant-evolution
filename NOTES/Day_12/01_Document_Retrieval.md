@@ -22,12 +22,34 @@ def load_documents(folder=KB_FOLDER):
     return documents
 ```
 
-`folder` defaults to the knowledge-base directory from configuration.
-`os.listdir` gives filenames; `sorted` makes their order repeatable.
-`endswith(".txt")` filters out files that are not text documents. For each
-remaining file, `os.path.join` builds its path and `open(..., encoding="utf-8")`
-reads its text. A dictionary keeps the filename (`source`) beside the text,
-and `append` adds it to the `documents` list.
+`folder=KB_FOLDER` means a caller may choose a folder, but if it does not,
+the configured knowledge-base folder is used. `os.listdir(folder)` returns
+the filenames in that folder; `sorted(...)` puts them in a predictable
+alphabetical order so repeated loads visit the files consistently.
+
+On each loop:
+
+1. `filename.endswith(".txt")` checks the filename's ending. `continue`
+   skips the rest of this iteration for non-text files.
+2. `os.path.join(folder, filename)` combines the folder and filename into a
+   usable path, for example `"knowledge_base/leave_policy.txt"`.
+3. `open(path, "r", encoding="utf-8")` opens that file for reading text.
+   `with` closes it automatically when its indented block ends, including if
+   reading raises an error.
+4. `f.read()` returns the complete file contents as one string. The
+   dictionary stores that string under `"text"` and the original filename
+   under `"source"`. `documents.append(...)` adds this one record to the list.
+
+Illustrative value after reading one file:
+
+```python
+documents = [
+    {
+        "source": "leave_policy.txt",
+        "text": "Employees get 12 casual leave days per year."
+    }
+]
+```
 
 The knowledge base has separate text files for HR, leave,
 medical policy, travel expenses, hiring, technical process and an incident
@@ -43,9 +65,12 @@ def add_embeddings(documents):
     return documents
 ```
 
-Each loop iteration reads one document's `text`, sends it to
-`get_embedding`, then stores the returned vector under `"vector"` in the same
-dictionary. The list is updated in place and returned.
+`for document in documents` visits each dictionary. For the example above,
+`document["text"]` is the leave sentence. `get_embedding(...)` sends that
+string to the embedding service and returns a list of numbers representing
+the text. The assignment adds that list as `document["vector"]`; it modifies
+the existing dictionary rather than making a second document record. After
+the loop, the returned list contains the original source/text plus vectors.
 
 ## Search and Sort
 
@@ -70,11 +95,37 @@ The question gets its own embedding. For each document the function compares
 that vector with the stored document vector. It keeps the numeric score,
 filename, text and character count together in a result dictionary.
 
-`sort(key=..., reverse=True)` orders the results from highest score to lowest.
-The small `lambda rec: rec["score"]` tells `sort` which value to use for each
-record. `float(score)` makes the similarity value a regular Python float.
-`results[:top_k]` selects the first three by default; this is called top-k
-retrieval.
+For each pass through the loop, `chunk` (here named `document`) is one record.
+The expression `document["vector"]` retrieves its saved vector;
+`cosine_similarity(query_vector, document["vector"])` produces one numeric
+score. The result dictionary keeps that score with the text and source that
+earned it. `float(score)` converts a NumPy numeric value into a regular
+Python float suitable for ordinary Python/JSON handling. `len(...)` counts
+characters in the source text.
+
+The sort key is a function applied to each result record:
+
+```text
+lambda rec: rec["score"]
+       ^        ^
+       |        └─ select this result dictionary's score
+       └─ name for the current dictionary during sorting
+```
+
+`reverse=True` orders the largest score first. `results[:top_k]` takes the
+first `top_k` entries; if there are fewer than three results, the slice
+returns all of them. This is top-k retrieval.
+
+Illustrative records before sorting:
+
+```text
+policy.txt score 0.42
+medical.txt score 0.81
+travel.txt score 0.18
+```
+
+After descending sort, `medical.txt` comes first. The scores illustrate the
+ordering only; the actual values depend on the embedding model and input.
 
 Dry run with the corpus:
 
