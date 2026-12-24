@@ -24,7 +24,7 @@ previous messages as context.
 
 - Day 07: Improved tool calling with a multi-step execution loop, added a user-city tool, and handled chained tool calls with step limits and error handling.
 
-- Day 08: Refactored the AI agent with improved error handling, tool execution, debug logging, and reusable utilities. Added safer API response handling and organized the project structure.
+- Day 08: Refactored the AI agent with centralized tool execution, tool error reporting, debug logging, and reusable utilities.
 
 - Day 09: Learned LLM streaming, collected response chunks into complete conversation history, and explored reconstructing streamed tool calls.
 
@@ -38,7 +38,7 @@ previous messages as context.
 
 - Day 14: Integrated RAG into my AI assistant using a custom knowledge-base search tool. Implemented document retrieval, context-based responses, and source citations using Agentic RAG.
 
-- Day 15: Explored ChromaDB as a vector database, implemented custom embeddings with cosine similarity, and learned persistent storage, collections, upsert operations, and metadata filtering.
+- Day 15: Explored ChromaDB as a vector database, implemented custom embeddings with cosine similarity, and learned persistent storage, collections, upsert operations, and similarity queries.
 
 - Day 16: Implemented persistent chat memory for my AI assistant using JSON-based chat history. Added automatic conversation saving, chat resumption, session management, and commands like `/new`, `/chats`, and `/resume`.
 
@@ -50,6 +50,11 @@ previous messages as context.
 
 ## Goal
 To gradually make my AI assistant more advanced as I learn new concepts.
+
+## Detailed Learning Notes
+
+See [NOTES/](NOTES/) for the day-wise, code-first learning notes and historical
+execution walkthroughs for Days 01–19.
 
 ## Revision Theory
 
