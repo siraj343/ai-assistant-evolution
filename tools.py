@@ -1,10 +1,10 @@
 """Theory: function-calling tool registry and dispatcher.
 
 An LLM does not execute Python directly. It selects a tool by returning a
-structured function name and JSON arguments. TOOLS describes those choices to
-the model, while FUNCTION_NAME_TO_FUNCTION_MAP connects each name to a Python
-function. run_tool parses the arguments, dispatches the function, and converts
-the result to a string for the conversation.
+structured function name and JSON arguments. This module describes the local
+tools in TOOLS and maps their names to Python functions. run_tool parses the
+arguments, dispatches the local function, and converts the result to a string
+for the conversation. MCP tools are described and executed by mcp_client.
 
 The try/except boundary turns invalid names or arguments into a tool error
 message, allowing the model to recover instead of crashing the application.
@@ -14,26 +14,16 @@ Example: a tool call named "get_city_weather" with arguments
 executed as get_city_weather(city="Pune").
 """
 
-from datetime import datetime
 from Utilities.utilities import log
 from rag import search
 import requests
 import json
-
-
-def get_current_time():
-    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
 
 def get_city_weather(city):
     url = f"https://wttr.in/{city}?format=3"
     response = requests.get(url, timeout=10)
     response.raise_for_status() #This will raise HTTPError if something goes wrong
     return response.text
-
-def get_user_city():
-    return "Bangalore"
-
 
 def search_knowledge_base(query):
     results = search(query, top_k=2)
@@ -60,14 +50,6 @@ TOOLS = [
     {
         "type" : "function",
         "function" : {
-            "name" : "get_current_time",
-            "description" : "Returns the current date and time as a formatted string.",
-            "parameters" : { "type" : "object", "properties" : {}},
-        },
-    },
-    {
-        "type" : "function",
-        "function" : {
             "name" : "get_city_weather",
             "description" : "Returns the current weather for a given city.",
             "parameters" : {
@@ -80,14 +62,6 @@ TOOLS = [
                 },
                 "required": ["city"]
             },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "get_user_city",
-            "description": "Returns the city where the user lives. Use this when the user says 'my city', 'my Home', 'where I live' or 'my location' without naming the city.",
-            "parameters": {"type": "object", "properties": {}},
         },
     },
     {
@@ -113,9 +87,7 @@ TOOLS = [
 
 
 FUNCTION_NAME_TO_FUNCTION_MAP = {
-    "get_current_time" : get_current_time,
     "get_city_weather" : get_city_weather,
-    "get_user_city" : get_user_city,
     "search_knowledge_base" : search_knowledge_base,
 }
 

@@ -4,11 +4,14 @@ The assistant sends the system prompt plus conversation history to the model.
 Streaming returns small response chunks; the code prints them live and joins
 them into a complete assistant message. Tool calls can arrive in fragments,
 so they are reconstructed by call index before being converted to API payloads.
+Local tools and tools discovered from the utility MCP server are combined for
+the model, then routed to the correct executor.
 
 The loop permits a limited number of model/tool rounds for one user question.
 Each tool result is appended as a tool message, then the model is called again.
 This enables chained tool use. Commands manage chat sessions, while
-save_chat/load_chat persist conversation history between runs.
+save_chat/load_chat persist conversation history between runs. The MCP client
+is started before chatting and closed when the process exits.
 
 Example: for "What is the weather in Pune?", the model requests
 get_city_weather(city="Pune"). run_tool executes that function, the weather
@@ -17,6 +20,7 @@ result becomes a tool message, and the model creates the final answer.
 
 # standard library imports
 import os
+import atexit
 from types import SimpleNamespace
 
 # Third-party imports
@@ -24,10 +28,10 @@ from openai import OpenAI
 from dotenv import load_dotenv
 
 # Local modules
-from tools import TOOLS, run_tool
+import mcp_client
+from tools import TOOLS as LOCAL_TOOLS, run_tool as run_local_tool
 from Utilities.utilities import log
 from memory import list_chats, load_chat, save_chat
-
 
 
 load_dotenv() #by default looks for .env file
@@ -36,6 +40,12 @@ client = OpenAI(
     base_url=os.getenv("BASE_URL"),
     api_key=os.getenv("API_KEY")
 )
+
+# Connect to the MCP server, and make sure it is stopped when the program ends
+mcp_client.start()
+atexit.register(mcp_client.stop)
+
+TOOLS = LOCAL_TOOLS + mcp_client.TOOLS
 
 messages = []
 
@@ -135,7 +145,14 @@ def build_tool_calls_payload(tool_calls):
         payload.append(tool_call_dict)
 
     return payload
-    
+
+
+# The router : decides where a tool call goes -> Local Tool or MCP Tool
+def run_tool(tool_call):
+    if tool_call.function.name in mcp_client.NAMES:
+        return mcp_client.run_tool(tool_call)
+
+    return run_local_tool(tool_call)
 
 # Print the saved chats as a numbered list
 def show_chats(chats):
@@ -166,8 +183,8 @@ if existing_chats:
 # Chat loop starts from here
 while True:
 
-    user_input = input("\nATR: ")
-    
+    user_input = input("\n ATR: ")
+
     if user_input.lower() in ["exit", "quit", "bye", "goodbye"]:
         break
 
