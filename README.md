@@ -46,6 +46,8 @@ previous messages as context.
 
 - Day 18: Built an MCP server for the company knowledge base. Added RAG-backed knowledge search, source citations, and an MCP client test that discovers and calls the new search tool.
 
+- Day 19: Connected the utility MCP server to the assistant. The assistant discovers MCP tools, combines them with local tools, and routes each tool call to the correct executor.
+
 ## Goal
 To gradually make my AI assistant more advanced as I learn new concepts.
 
@@ -56,8 +58,8 @@ To gradually make my AI assistant more advanced as I learn new concepts.
 - **Memory:** Conversation history is an ordered list of role/content messages;
   JSON persistence lets a previous chat be resumed.
 - **Tool calling:** The model chooses a tool from a schema, Python parses the
-  arguments and executes the mapped function, and the result returns to the
-  model as a tool message.
+  arguments and routes the call to either a local function or an MCP server.
+  The result returns to the model as a tool message.
 - **Streaming:** The client receives deltas, prints them live, and accumulates
   them for history. Streamed tool calls must be reconstructed by index.
 - **Embeddings:** Text is converted to numeric vectors whose positions encode
@@ -68,8 +70,9 @@ To gradually make my AI assistant more advanced as I learn new concepts.
   the retrieved passages are supplied to the model as grounded context.
 - **Vector databases:** ChromaDB persists embeddings and documents, supports
   upserts, and performs similarity queries.
-- **MCP:** FastMCP servers expose Python functions as tools, and MCP clients
-  discover and invoke those tools through a standard protocol.
+- **MCP:** FastMCP servers expose Python functions as tools. The assistant's
+  MCP client discovers their schemas at startup, invokes remote tools over
+  stdio, and returns their results to the model.
 
 ### Small Examples
 

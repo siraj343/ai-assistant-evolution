@@ -2,11 +2,12 @@
 
 FastMCP turns ordinary Python functions into MCP tools. The @mcp.tool()
 decorator publishes the function name, docstring, and input schema to MCP
-clients. mcp.run() starts the server, and the client invokes tools over MCP
-instead of importing the server's Python functions directly.
+clients. This server exposes the current-time utility and a configured
+example user city. mcp.run() starts the server, and the client invokes these
+tools over MCP instead of importing the server's Python code directly.
 
-Example: get_current_time() is exposed as an MCP tool. A client can discover
-it with list_tools(), then call it without knowing the server's Python code.
+Example: a client discovers get_current_time() with list_tools(), then invokes
+it without knowing the server's Python code.
 """
 
 from datetime import datetime
